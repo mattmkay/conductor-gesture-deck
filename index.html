@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conductor — Mkay Productions publishing deck</title>
+</head>
+<body>
+  <video id="cam" playsinline muted></video>
+  <div id="tint"></div>
+  <div id="grid"></div>
+
+  <main id="stage"></main>
+
+  <header id="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="46 12 14 10"/>
+        <circle cx="16" cy="16" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="20 8"/>
+        <circle cx="16" cy="16" r="2.4" fill="currentColor"/>
+      </svg>
+      <b>CONDUCTOR</b>
+      <span>MKAY PRODUCTIONS · PUBLISHING</span>
+    </div>
+    <div class="stats">
+      <span><i class="dot" id="st-dot"></i><b id="st-mode">STANDBY</b></span>
+      <span>HANDS <b id="st-hands">0</b></span>
+      <span class="warn" id="st-cam" hidden><b>CAMERA SLOW · NEEDS MORE LIGHT</b></span>
+      <span class="warn"><b>MOCK DATA</b></span>
+      <span><b id="st-clock">--:--</b></span>
+    </div>
+  </header>
+
+  <!-- minimised panels stack up here -->
+  <nav id="stack" aria-label="Minimised panels"></nav>
+  <div id="launcher"></div>
+  <!-- what swiping a hand off each edge does -->
+  <div id="edges"><i class="edge left">MINIMISE</i><i class="edge right">SPLIT VIEW</i><i class="edge down">FULL SCREEN</i><i class="edge up">CLOSE</i></div>
+  <!-- AT A GLANCE, shown while you shrug -->
+  <section id="overview" aria-hidden="true"></section>
+
+  <aside id="hint">
+    <span class="for-cam"><b>PINCH + DRAG</b>move<b>PINCH + LET GO</b>full screen / back<b>SWIPE OFF LEFT</b>minimise<b>OFF RIGHT</b>split view<b>OFF TOP</b>close<b>OFF BOTTOM</b>lone panel full screen<b>TWO FINGERS UP</b>panel menu<b>SHRUG</b>at a glance<b>PINCH A DIAL + SLIDE</b>tune</span>
+    <span class="for-mouse"><b>DRAG</b>move<b>↓</b>full screen<b>←</b>minimise<b>→</b>split view<b>↑</b>close<b>RIGHT-CLICK</b>panel menu<b>HOLD O</b>at a glance<b>DRAG A DIAL</b>tune</span>
+  </aside>
+
+  <canvas id="hud"></canvas>
+  <div id="toast"></div>
+
+  <section id="boot">
+    <div class="boot-card">
+      <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="180 30 60 20 30 20"/>
+        <circle cx="60" cy="60" r="40" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="90 36"/>
+        <circle cx="60" cy="60" r="24" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6"/>
+        <circle cx="60" cy="60" r="6" fill="currentColor"/>
+      </svg>
+      <h1>CONDUCTOR</h1>
+      <p class="sub">PUBLISHING DECK · OPTICAL HAND TRACKING</p>
+      <ul class="steps">
+        <li id="step-model" data-state="wait"><span>HAND MODEL</span><b>LOADING</b></li>
+        <li id="step-cam" data-state="idle"><span>OPTICS</span><b>STANDBY</b></li>
+      </ul>
+      <button id="engage" type="button">ENGAGE</button>
+      <p class="fine">Camera frames are analysed on this machine and never leave the browser.</p>
+    </div>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

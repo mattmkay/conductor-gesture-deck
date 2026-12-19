@@ -1,0 +1,19 @@
+node_modules
+dist
+logs
+
+# Interface sounds cut from licensed sample packs: not redistributable.
+# See public/sfx/README.md for how to add your own.
+public/sfx/*.wav
+
+# The hand model is downloaded by tools/fetch-model.mjs (npm run model).
+public/models/*.task
+
+# Local only: the author's private data bridge, drafts and editor settings.
+parked
+sync
+deck.config.json
+drafts
+README.local-backup.md
+.claude
+.DS_Store
