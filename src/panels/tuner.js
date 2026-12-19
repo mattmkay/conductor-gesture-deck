@@ -1,10 +1,10 @@
-import { agency, GAME_KNOBS, stageOf, fmt } from '../agency.js';
+import { studio, GAME_KNOBS, stageOf, fmt } from '../studio.js';
 import { makeKnob } from '../knob.js';
 import { donut } from '../charts.js';
 import { node, button, esc } from './util.js';
 
 // One game on the bench: its budgets, wishlist target and price, each on a dial,
-// with the budget split drawn beside them. Opens when you pick a game elsewhere.
+// with the budget split drawn beside them. Follows the game the deck is on.
 const PARTS = [['art3d', 'm-art', '3D ART'], ['music', 'm-music', 'MUSIC'], ['sound', 'm-sound', 'SOUND'], ['marketing', 'm-mkt', 'MARKETING']];
 
 export const tuner = {
@@ -27,17 +27,17 @@ export const tuner = {
     dash.append(head, mix, grid);
     panel.body.append(dash);
 
-    const game = () => agency.game(agency.selected);
+    const game = () => studio.current();
     const step = (d) => {
-      const i = agency.games.findIndex((g) => g.id === agency.selected);
-      agency.select(agency.games[(i + d + agency.games.length) % agency.games.length].id);
+      const i = studio.games.findIndex((g) => g.id === studio.selected);
+      studio.select(studio.games[(i + d + studio.games.length) % studio.games.length].id);
     };
     nav.append(button('◂ PREV', 'ghost', () => step(-1)), button('NEXT ▸', 'ghost', () => step(1)));
 
     const knobs = GAME_KNOBS.map((def) => {
       const k = makeKnob(panel, def, {
-        get: () => (def.id === 'targetWishlists' ? agency.target(game()) : game().tune[def.id]),
-        set: (v) => agency.setTune(game(), def.id, v),
+        get: () => (def.id === 'targetWishlists' ? studio.target(game()) : game().tune[def.id]),
+        set: (v) => studio.setTune(game(), def.id, v),
         commit: (v) => env.toast(`${game().name.toUpperCase()} · ${def.label} ${fmt.knob(def, v)}`),
         format: (v) => fmt.knob(def, v),
       });
@@ -45,12 +45,12 @@ export const tuner = {
       return k;
     });
 
-    agency.on(() => {
+    studio.on(() => {
       const g = game();
-      const target = agency.target(g);
-      const total = agency.budget(g);
+      const target = studio.target(g);
+      const total = studio.budget(g);
       const live = g.stage === 'live';
-      name.innerHTML = `<b>${esc(g.name)}</b><span>${esc(g.studio)} · ${esc(g.genre)} · <em class="s-${g.stage}">${stageOf(g.stage).label}</em> · ${live ? 'RELEASED' : 'RELEASE'} ${fmt.quarter(g.release)}</span>`;
+      name.innerHTML = `<b>${esc(g.name)}</b><span>${esc(g.genre)} · <em class="s-${g.stage}">${stageOf(g.stage).label}</em> · ${live ? 'RELEASED' : 'RELEASE'} ${fmt.quarter(g.release)}</span>`;
       knobs.forEach((k) => k.refresh());
       const frac = target ? Math.min(g.wishlists / target, 1) : 0;
       mix.innerHTML = `

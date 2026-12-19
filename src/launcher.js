@@ -25,13 +25,14 @@ export class Launcher {
     if (!panels.length) return;
     // more panels need a bigger, rounder ring, or the labels at the top and bottom collide
     const many = panels.length > 9;
-    const R = (many ? 272 : 220) * g;
+    const R = (panels.length > 12 ? 316 : many ? 272 : 220) * g;
     const flat = many ? 1 : 0.86;
+    const wide = panels.length > 12 ? 1.25 : 1; // a wider ring, or the labels at the top and bottom still touch
     const c = {
-      x: clamp(hand.px, R + 100 * g, ws.W - R - 100 * g),
+      x: clamp(hand.px, R * wide + 100 * g, ws.W - R * wide - 100 * g),
       y: clamp(hand.py, R + 90 * g, ws.H - R - 40 * g),
     };
-    Object.assign(this, { owner: hand, c, R, flat, panels, active: -1, t0: now, anchor: { x: hand.px, y: hand.py } });
+    Object.assign(this, { owner: hand, c, R, flat, wide, panels, active: -1, t0: now, anchor: { x: hand.px, y: hand.py } });
     this.token++;
 
     const el = this.el;
@@ -44,7 +45,7 @@ export class Launcher {
       const it = document.createElement('div');
       it.className = 'launch-item' + (ws.isOpen(p) ? ' is-open' : '');
       it.innerHTML = `<span class="code">${p.def.code}</span><b>${p.def.title}</b>`;
-      it.style.left = Math.cos(a) * R + 'px';
+      it.style.left = Math.cos(a) * R * wide + 'px';
       it.style.top = Math.sin(a) * R * flat + 'px';
       it.style.transitionDelay = i * 14 + 'ms';
       el.appendChild(it);
@@ -71,7 +72,7 @@ export class Launcher {
     if (d > CONFIG.menuHint * g) {
       const n = this.items.length;
       // items sit on a slightly flattened ring, so compare against their real angles
-      const ang = Math.atan2(dy / this.flat, dx);
+      const ang = Math.atan2(dy / this.flat, dx / this.wide);
       active = ((Math.round(((ang + Math.PI / 2) / TAU) * n) % n) + n) % n;
     }
     if (active !== this.active) {

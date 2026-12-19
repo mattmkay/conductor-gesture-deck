@@ -11,8 +11,8 @@ pinches, swipes and a shrug move, resize, split and tune a wall of panels.
 - **Two hands, no gloves, no depth camera.** An ordinary webcam is enough.
 - **Built for unreliable tracking.** Webcams lose hands constantly; most of the work in this project is
   making gestures survive that (see [When tracking drops out](#when-tracking-drops-out)).
-- **Mock data.** The deck shows an imaginary game-publishing studio with 100 games. Every game, studio,
-  creator, person and number in it is invented.
+- **Mock data.** The deck shows an imaginary game studio running four games at once, and every part of
+  managing them. Every game, creator, person and number in it is invented.
 
 Status: an experiment, built in two days. It works well in good light and is honest about when it does not.
 
@@ -76,26 +76,37 @@ desk, `C` minimise everything, `X` minimise the panel under the mouse, `V` camer
 
 ## Panels
 
-Each panel is one headline number, one graph and at most one dial, and re-lays itself out for the shape
-it is given (free card, tall half-screen, wide strip).
+The deck is about running a small studio with a handful of games, and every part of doing that. It is
+always "on" one game: quick-pinch a card on GAMES (or a game's row or tab on another panel) and every
+per-game panel turns to that game at once.
+
+Each panel is one headline number, one or two graphs and at most one dial, and re-lays itself out for the
+shape it is given (free card, tall half-screen, wide strip).
 
 | | Panel | Shows |
 | --- | --- | --- |
-| 01 | PORTFOLIO | all 100 games as tiles, coloured by stage; pinch a tile to open that game in the tuner |
-| 02 | NEEDS YOU | one decision at a time: approve, defer, open the game |
-| 03 | NEXT 12 WEEKS | a timeline you can scrub, and the dates that follow |
-| 04 | PIPELINE | games per stage, the slate against the games-to-publish dial |
-| 05 | WISHLISTS | growth curve, the wishlist-target dial, upcoming games against it |
-| 06 | MONEY | revenue curve, the ad-spending dial, monthly spend against the budget |
-| 07 | TARGETS 2030 | six studio dials |
-| 08 | GAME TUNER | one game's budgets, target and price, with the split as a ring |
+| 01 | GAMES | one card per game: stage, release, wishlists or revenue, and what is wrong; pinch a card to switch the deck to that game |
+| 02 | NEEDS YOU | decisions across all games, one at a time: approve, defer, open the game |
+| 03 | NEXT 12 WEEKS | launches, milestones and marketing dates on a timeline you can scrub |
+| 04 | PRODUCTION | this game's current milestone, open tasks over time, every milestone on a line, bugs, build and crash rate |
+| 05 | WISHLISTS | this game's wishlists week by week with its target on a dial, and every game against its own target |
+| 06 | MONEY | this game's budget spent against work done (or revenue once live), and monthly spend against a monthly-budget dial |
+| 07 | STUDIO | six studio-wide dials (ad budget, creator budget, wishlist target, freelance budget, hires, cash reserve) and the runway they add up to |
+| 08 | GAME TUNER | this game's budgets, target and price on dials, with the split as a ring |
 | 09 | HANDS | what the tracker sees |
 | 10 | CREATOR REQUESTS | creators asking to work with the studio, best first, with a quality score and big ACCEPT / REJECT buttons |
 | 11 | CONTENT REVIEW | the content team's posts one at a time: APPROVE, REJECT, and VOICE NOTE, which writes down what you say and sends it with your verdict |
+| 12 | MARKETING | what a wishlist (or a sale) costs for this game, channel by channel, store page visits, and an ad-spend dial that moves the paid-ads row |
+| 13 | COMMUNITY | this game's Discord growth, how positive players are, and what they keep bringing up |
+| 14 | TEAM | people per game, and everyone's week split by game, with anyone planned over 100% flagged |
 
-**AT A GLANCE** (the shrug overview) shows the handful of numbers that matter most. Turning a dial updates
-every panel that depends on it at once. Dial values are kept in the browser (`localStorage`, key
-`conductor.agency.v1`); everything else resets on reload.
+**AT A GLANCE** (the shrug overview) shows revenue, wishlists, one tile per game, what is waiting on you,
+the next launch and the runway. Turning a dial updates every panel that depends on it at once. Dial
+values and the game you were on are kept in the browser (`localStorage`, key `conductor.studio.v1`);
+everything else resets on reload.
+
+To put your own games on the deck, edit the `GAMES` list at the top of `src/studio.js` (three to five fit
+best) and the `PEOPLE` list under it.
 
 ## How it works
 
@@ -112,7 +123,8 @@ webcam ─► tracker.js ─► gestures.js ─► workspace.js ─► panels/*.
   and events: pinch start/end, fist, two-fingers, swipe off an edge, shrug.
 - `src/workspace.js` owns the panels: grabbing, moving, resizing, the stack, split view, full screen.
 - `src/panels/` has one file per panel; `src/charts.js` draws the graphs; `src/knob.js` is the dial.
-- `src/agency.js` and `src/inbox.js` generate the mock data from fixed seeds.
+- `src/studio.js` holds the mock studio (the games are written out by hand, their graphs come from a
+  fixed seed) and `src/inbox.js` the two review queues.
 - `src/config.js` holds every threshold, with a comment on each.
 
 To add a panel: one file in `src/panels/`, added to the list in `src/main.js`, styles in `src/panels.css`.
@@ -159,7 +171,7 @@ the edge of the camera's view to reach the edge of the screen).
 ## Testing
 
 There is no camera in CI, so gestures are tested with simulated hands on a made-up clock, at 15 and 30
-camera frames a second: 66 scenarios (pinch-and-let-go, drags, dropouts in the middle of a pinch or
+camera frames a second: 67 scenarios (pinch-and-let-go, drags, dropouts in the middle of a pinch or
 a swipe, glitch frames, button presses, split view, shrug, menu) plus a random-hands fuzz run that looks
 for crashes and broken state. Open `http://localhost:5183/?fakecam&auto` in a 1600×900 window and run in
 the console:

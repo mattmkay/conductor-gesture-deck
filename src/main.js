@@ -7,7 +7,7 @@ import './panels.css';
 
 import { CONFIG } from './config.js';
 import { log, sessionId } from './log.js';
-import { agency } from './agency.js';
+import { studio } from './studio.js';
 import { Tracker, unpack } from './tracker.js';
 import { Gestures, readPose } from './gestures.js';
 import { Workspace } from './workspace.js';
@@ -15,10 +15,10 @@ import { Hud } from './hud.js';
 import { sfx } from './sfx.js';
 import { makeSim } from './sim.js';
 import { makeOverview } from './overview.js';
-import { portfolio } from './panels/portfolio.js';
+import { games } from './panels/games.js';
 import { decisions } from './panels/decisions.js';
 import { releases } from './panels/releases.js';
-import { pipeline } from './panels/pipeline.js';
+import { production } from './panels/production.js';
 import { wishlists } from './panels/wishlists.js';
 import { money } from './panels/money.js';
 import { targets } from './panels/targets.js';
@@ -27,6 +27,9 @@ import { tracking } from './panels/tracking.js';
 import { inbox } from './inbox.js';
 import { creators } from './panels/creators.js';
 import { content } from './panels/content.js';
+import { marketing } from './panels/marketing.js';
+import { community } from './panels/community.js';
+import { team } from './panels/team.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -51,9 +54,9 @@ const hud = new Hud($('#hud'));
 ws.onEvent = toast;
 
 // The deck. Panels marked `min` start in the stack (top-left).
-[portfolio, wishlists, money, decisions, pipeline, releases, targets, tuner, creators, content, tracking].forEach((def) => ws.add(def));
+[games, wishlists, money, decisions, production, releases, targets, tuner, marketing, community, team, creators, content, tracking].forEach((def) => ws.add(def));
 // The order around the panel menu, starting at the top and going clockwise.
-ws.launchOrder = ['targets', 'tuner', 'creators', 'content', 'money', 'wishlists', 'pipeline', 'tracking', 'releases', 'decisions', 'portfolio'];
+ws.launchOrder = ['targets', 'tuner', 'marketing', 'community', 'team', 'creators', 'content', 'money', 'wishlists', 'production', 'tracking', 'releases', 'decisions', 'games'];
 
 // ── boot ─────────────────────────────────────────────────────────────────
 function step(id, state, text) {
@@ -279,4 +282,4 @@ requestAnimationFrame(function frame(now) {
 });
 
 // Handy in the console: conductor.sim.feed([{ x: 400, y: 300, pinch: 1 }])
-window.conductor = { gestures, ws, tracker, tick, agency, sessionId, sim: makeSim(gestures), readPose, unpack, sfx, inbox };
+window.conductor = { gestures, ws, tracker, tick, studio, sessionId, sim: makeSim(gestures), readPose, unpack, sfx, inbox };

@@ -118,7 +118,7 @@
 .knob.turning .cap circle { stroke: var(--amber); }
 .knob.turning .val b { color: #fff; text-shadow: 0 0 16px rgba(255, 182, 92, 0.9); }
 
-/* ── hero + graph + dial + list: wishlists, money, pipeline ──────────── */
+/* ── hero + graph + dial + list: wishlists, money ───────────────────── */
 .d-trio { grid-template: 'hero knob' auto 'viz knob' minmax(0, 1fr) 'more more' minmax(0, 1fr) / minmax(0, 1fr) 30%; }
 .d-trio.no-more { grid-template: 'hero knob' auto 'viz knob' minmax(0, 1fr) / minmax(0, 1fr) 32%; }
 .d-trio > .hero { grid-area: hero; }
@@ -136,38 +136,48 @@
   .d-trio.no-more { grid-template: 'hero knob' minmax(0, 1fr) 'viz viz' minmax(0, 1.2fr) / minmax(0, 1fr) 44%; }
 }
 
-/* ── 01 portfolio ────────────────────────────────────────────────────── */
-.d-portfolio { --side: calc(100cqh - 38px); grid-template: 'bar bar' 24px 'grid info' minmax(0, 1fr) / var(--side) minmax(0, 1fr); }
-.d-portfolio > .stagebar { grid-area: bar; }
-.d-portfolio > .pf-grid { grid-area: grid; }
-.d-portfolio > .pf-info { grid-area: info; }
-@container body (max-aspect-ratio: 13/10) {
-  .d-portfolio { --side: min(100cqw, calc(100cqh - 38px - 150px)); grid-template: 'bar' 24px 'grid' var(--side) 'info' minmax(0, 1fr) / minmax(0, 1fr); }
-  .d-portfolio > .pf-grid { justify-self: center; }
-  .d-portfolio > .pf-info { flex-direction: row; align-items: center; gap: 24px; }
-  .d-portfolio .pf-mid { flex: none; }
+/* ── the game the deck is on ─────────────────────────────────────────── */
+.gname { font-style: normal; color: var(--gc); }
+.figs b small { font-size: 0.6em; color: var(--cy-mid); }
+.figs b.block { color: var(--bad); }
+.figs b.text { font: 600 17px / 21px var(--ui); letter-spacing: 0.06em; overflow: hidden; text-overflow: ellipsis; }
+.gbox { display: flex; flex-direction: column; gap: 14px; width: 100%; height: 100%; }
+.gbox > .dash { flex: 1; min-height: 0; height: auto; }
+/* game tabs: only where the panel is big enough to hit them */
+.gtabs { display: none; flex: none; gap: 8px; height: 46px; }
+@container body (min-height: 400px) {
+  .gtabs { display: flex; }
 }
-.stagebar { display: flex; gap: 3px; }
-.stagebar button { flex: calc(var(--n) + 12) 1 0; min-width: 0; padding: 0 7px; text-align: left; font: 10px var(--mono); letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; color: var(--cy-hi); background: color-mix(in srgb, var(--st) 22%, transparent); border: 0; border-top: 2px solid var(--st); cursor: pointer; }
-.stagebar button.hot, .stagebar button:hover { background: color-mix(in srgb, var(--st) 50%, transparent); }
-.stagebar button.on { color: var(--ink); background: var(--st); }
-.pf-grid { width: var(--side); height: var(--side); display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr); gap: 3px; }
-.tile { position: relative; min-width: 0; min-height: 0; padding: 0; background: rgba(8, 28, 54, 0.7); border: 1px solid color-mix(in srgb, var(--st) 45%, transparent); cursor: pointer; transition: transform 0.1s, opacity 0.2s; }
-.tile u { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--st) 45%, transparent); }
-.tile.hit u { background: color-mix(in srgb, var(--st) 80%, transparent); }
-.tile.h-risk::after, .tile.h-block::after { content: ''; position: absolute; right: 2px; top: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 5px var(--amber); }
-.tile.h-block::after { background: var(--bad); box-shadow: 0 0 5px var(--bad); }
-.tile.dim { opacity: 0.12; }
-.tile.sel { box-shadow: 0 0 0 2px var(--amber), 0 0 14px rgba(255, 182, 92, 0.6); z-index: 1; }
-.tile.hot, .tile:hover { transform: scale(1.45); z-index: 2; border-color: #fff; background: rgba(20, 60, 104, 0.96); box-shadow: 0 0 20px color-mix(in srgb, var(--st) 80%, transparent); }
-.pf-info { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+.gtab { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 14px; font: 700 15px var(--ui); letter-spacing: 0.12em; color: var(--cy-hi); background: color-mix(in srgb, var(--gc) 12%, transparent); border: 1px solid color-mix(in srgb, var(--gc) 45%, transparent); border-top: 3px solid var(--gc); cursor: pointer; }
+.gtab i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--gc); }
+.gtab b { min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gtab.hot, .gtab:hover { background: color-mix(in srgb, var(--gc) 38%, transparent); box-shadow: 0 0 22px color-mix(in srgb, var(--gc) 50%, transparent); }
+.gtab.on { color: var(--ink); background: var(--gc); }
+.gtab.on i { background: var(--ink); }
+
+/* ── 01 games: one card per game ─────────────────────────────────────── */
+.d-games { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; }
+@container body (min-aspect-ratio: 2/1) {
+  .d-games { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+}
+.gcard { container-type: size; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding: 9px 12px 9px 14px; overflow: hidden; background: color-mix(in srgb, var(--gc) 7%, rgba(8, 28, 54, 0.6)); border: 1px solid color-mix(in srgb, var(--gc) 40%, transparent); border-left: 4px solid var(--gc); cursor: pointer; transition: background 0.12s, box-shadow 0.12s, transform 0.12s; }
+.gcard.hot, .gcard:hover { background: color-mix(in srgb, var(--gc) 22%, rgba(8, 28, 54, 0.7)); box-shadow: 0 0 26px color-mix(in srgb, var(--gc) 45%, transparent); transform: scale(1.02); }
+.gcard.sel { border-color: var(--amber); border-left-color: var(--gc); box-shadow: inset 0 0 0 1px var(--amber), 0 0 18px rgba(255, 182, 92, 0.4); }
+.gc-top { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.gc-top b { min-width: 0; font-size: clamp(19px, 15cqh, 34px); font-weight: 700; line-height: 1.05; letter-spacing: 0.03em; color: var(--cy-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-top span { flex: none; font: 10px var(--mono); letter-spacing: 0.1em; color: var(--st); }
+.gc-mid { flex: 1; min-height: 0; display: flex; align-items: center; gap: 14px; }
+.gc-mid .gauge { flex: none; height: min(100%, 150px); }
+.gc-mid .gauge .mid b { font-size: clamp(15px, 13cqh, 30px); }
+.gc-mid .gauge .mid span { font-size: 7px; margin-top: 3px; }
+.gc-mid .pf-facts { gap: 6px; }
+.gc-mid .pf-facts b { font-size: clamp(13px, 10cqh, 24px); }
+.gcard .pf-status { flex: none; }
+
+/* names, facts and status lines: game cards, the tuner, the overview */
 .pf-name { min-width: 0; }
 .pf-name b { display: block; font-size: 23px; font-weight: 700; line-height: 1.05; letter-spacing: 0.04em; color: var(--cy-hi); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .pf-name span { display: block; margin-top: 4px; font: 11px var(--mono); letter-spacing: 0.06em; color: var(--cy-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pf-mid { display: flex; align-items: center; gap: 14px; min-height: 0; }
-.pf-mid .gauge { flex: none; width: min(84px, 40cqh); }
-.pf-mid .gauge .mid b { font-size: 18px; }
-.pf-mid .gauge .mid span { font-size: 8px; }
 .pf-status { font: 12px var(--mono); letter-spacing: 0.06em; color: var(--ok); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pf-status.risk { color: var(--amber); }
 .pf-status.block { color: var(--bad); }
@@ -175,6 +185,105 @@
 .pf-facts span { display: flex; flex-direction: column; gap: 3px; }
 .pf-facts i { font: normal 10px / 1 var(--mono); letter-spacing: 0.12em; color: var(--cy-mid); }
 .pf-facts b { font: 400 13px / 1 var(--mono); color: var(--cy-hi); white-space: nowrap; }
+
+/* ── 05 wishlists: every game against its target ─────────────────────── */
+.d-trio.rows { grid-template-rows: auto minmax(0, 1fr) auto; }
+.d-trio.rows > .more { display: flex; flex-direction: column; overflow: hidden; }
+.d-trio.rows .meter-row { flex: none; height: 27px; padding-left: 8px; border-left: 3px solid var(--gc); }
+.meter-row.sel { background: rgba(255, 182, 92, 0.12); }
+.meter-row.sel .nm { color: #fff; }
+.meter-row.flat { cursor: default; }
+.meter-row.flat:hover { background: none; }
+.meter-row.bad .bar i { background: var(--bad); }
+.meter-row.ask .bar i { background: var(--cy); }
+@container body (min-aspect-ratio: 2/1) {
+  .d-trio.rows { grid-template-rows: auto minmax(0, 1fr); }
+  .d-trio.rows > .more { justify-content: center; }
+}
+@container body (max-aspect-ratio: 13/10) {
+  .d-trio.rows { grid-template-rows: auto minmax(0, 1fr) auto; }
+}
+
+/* ── 04 production ───────────────────────────────────────────────────── */
+.d-prod { grid-template: 'hero viz' minmax(0, 1fr) 'track track' auto 'figs figs' auto / auto minmax(0, 1fr); }
+.d-prod > .hero { grid-area: hero; }
+.d-prod > .viz { grid-area: viz; }
+.d-prod > .ms-track { grid-area: track; }
+.d-prod > .figs { grid-area: figs; }
+@container body (min-aspect-ratio: 2/1) {
+  .d-prod { grid-template: 'hero viz figs' minmax(0, 1fr) 'track track figs' auto / auto minmax(0, 1fr) 30%; }
+  .d-prod > .figs { flex-wrap: wrap; align-content: center; border-top: 0; padding-top: 0; gap: 16px 12px; }
+  .d-prod > .figs span { flex: 1 1 40%; }
+}
+.ms-track { display: flex; }
+.ms { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 2px; text-align: center; }
+.ms::before { content: ''; position: absolute; left: -50%; right: 50%; top: 8px; height: 2px; background: var(--cy-lo); }
+.ms:first-child::before { display: none; }
+.ms.done::before, .ms.now::before { background: var(--ok); }
+.ms i { position: relative; z-index: 1; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--cy-mid); background: #06162c; }
+.ms.done i { border-color: var(--ok); background: var(--ok); }
+.ms.now i { border-color: var(--amber); background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+.ms b { max-width: 100%; padding: 0 3px; font: 600 12px / 1.1 var(--ui); letter-spacing: 0.04em; color: var(--cy-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms.done b { color: var(--cy-hi); }
+.ms.now b { color: #fff; }
+.ms span { font: 9px / 1 var(--mono); letter-spacing: 0.06em; color: var(--cy-mid); white-space: nowrap; }
+
+/* ── 12 marketing ────────────────────────────────────────────────────── */
+.d-mkt { grid-template: 'hero viz knob' minmax(0, 0.8fr) 'rows rows knob' auto 'figs figs figs' auto / auto minmax(0, 1fr) 27%; }
+.d-mkt > .hero, .d-com > .hero { grid-area: hero; }
+.d-mkt > .viz, .d-com > .viz { grid-area: viz; }
+.d-mkt > .rows, .d-com > .rows { grid-area: rows; display: flex; flex-direction: column; overflow: hidden; }
+.d-mkt > .figs, .d-com > .figs { grid-area: figs; }
+.d-mkt > .knob { grid-area: knob; }
+.d-mkt .meter-row, .d-com .meter-row { flex: none; grid-template-columns: minmax(0, 40%) 1fr auto; height: 28px; }
+.d-mkt .meter-row .v { min-width: 112px; }
+@container body (min-aspect-ratio: 2/1) {
+  .d-mkt { grid-template: 'hero rows knob' auto 'viz rows knob' minmax(0, 1fr) / 26% minmax(0, 1fr) 20%; }
+  .d-mkt > .figs, .d-com > .figs { display: none; }
+  .d-com { grid-template: 'hero rows mood' auto 'viz rows mood' minmax(0, 1fr) / 26% minmax(0, 1fr) 16%; }
+}
+@container body (max-aspect-ratio: 13/10) {
+  .d-mkt { grid-template: 'hero knob' auto 'viz knob' minmax(0, 1fr) 'rows rows' auto 'figs figs' auto / minmax(0, 1fr) 40%; }
+  .d-mkt > .figs span:nth-child(3), .d-com > .figs span:nth-child(n + 3) { display: none; }
+}
+
+/* ── 13 community ────────────────────────────────────────────────────── */
+.d-com { grid-template: 'hero viz mood' minmax(0, 0.8fr) 'rows rows rows' auto 'figs figs figs' auto / auto minmax(0, 1fr) 21%; }
+.d-com > .mood { grid-area: mood; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 0; }
+.mood .gauge { flex: 0 1 auto; min-height: 0; height: min(100%, 150px); max-width: 100%; }
+.mood .gauge .mid b { font-size: 26px; }
+.mood p { flex: none; font: 9px var(--mono); letter-spacing: 0.1em; color: var(--cy-mid); text-align: center; }
+@container body (max-aspect-ratio: 13/10) {
+  .d-com { grid-template: 'hero mood' auto 'viz viz' minmax(0, 1fr) 'rows rows' auto 'figs figs' auto / minmax(0, 1fr) 34%; }
+}
+
+/* ── 14 team ─────────────────────────────────────────────────────────── */
+.d-team { grid-template: 'hero viz' minmax(96px, 0.34fr) 'list list' minmax(0, 1fr) / auto minmax(0, 1fr); }
+.d-team > .hero { grid-area: hero; }
+.d-team > .viz { grid-area: viz; }
+.d-team > .tm-list { grid-area: list; }
+.d-team .cols { gap: 12px; }
+.d-team .col { cursor: pointer; }
+.d-team .col.hot .rise i, .d-team .col:hover .rise i { box-shadow: 0 0 18px var(--st); }
+.d-team .col.on > span { color: #fff; }
+.d-team .col.on .rise { border-bottom-color: var(--st); }
+.tm-list { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 32px; gap: 0 34px; overflow: hidden; align-content: start; }
+.tm-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.1fr) 46px; align-items: center; gap: 10px; }
+.tm-row b { font-size: 17px; font-weight: 700; letter-spacing: 0.03em; color: var(--cy-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-row .role { font: 10px var(--mono); letter-spacing: 0.06em; color: var(--cy-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-row .bar { height: 10px; background: var(--cy-faint); }
+.tm-row .bar > span { display: flex; gap: 2px; height: 100%; width: calc(var(--load) * 100%); }
+.tm-row .bar u { min-width: 2px; background: var(--gc); transition: opacity 0.2s; }
+.tm-row .bar u.dim { opacity: 0.4; }
+.tm-row .v { text-align: right; font: 13px var(--mono); color: var(--cy-hi); }
+.tm-row.over .v { color: var(--amber); }
+.tm-row.over b { color: var(--amber); }
+@container body (max-aspect-ratio: 13/10) {
+  .tm-list { grid-template-columns: 1fr; }
+}
+@container body (min-aspect-ratio: 2/1) {
+  .d-team { grid-template: 'hero list' auto 'viz list' minmax(0, 1fr) / 24% minmax(0, 1fr); }
+}
 
 /* ── 02 needs you ────────────────────────────────────────────────────── */
 .d-decisions { grid-template: 'hero due' auto 'card card' minmax(0, 1fr) 'next next' auto / auto minmax(0, 1fr); }

@@ -1,7 +1,7 @@
-import { agency, fmt } from '../agency.js';
+import { studio, fmt } from '../studio.js';
 import { node, button, esc, openGame } from './util.js';
 
-// What is waiting on you, one decision at a time: the most urgent is on the
+// What is waiting on you across every game, one decision at a time: the most urgent is on the
 // card, with big buttons. The strip shows when the rest fall due.
 const DAYS = 15;
 
@@ -24,15 +24,15 @@ export const decisions = {
     const pips = panel.body.querySelector('.pips');
     const card = panel.body.querySelector('.card');
     const next = panel.body.querySelector('.next');
-    const dayOf = (d) => Math.max(0, Math.min(DAYS - 1, Math.round((d.due - agency.today) / 864e5)));
+    const dayOf = (d) => Math.max(0, Math.min(DAYS - 1, Math.round((d.due - studio.today) / 864e5)));
 
     function act(d, word, fn) {
-      fn.call(agency, d.id);
+      fn.call(studio, d.id);
       env.toast(`${word} · ${d.game.name.toUpperCase()}`);
     }
 
-    agency.on(() => {
-      const items = agency.decisions;
+    studio.on(() => {
+      const items = studio.decisions;
       const d = items[0];
       num.textContent = items.length;
       pips.innerHTML = Array.from({ length: DAYS }, (_, day) => {
@@ -46,16 +46,16 @@ export const decisions = {
       } else {
         card.innerHTML = `
           <p class="kind"><span>${d.kind}</span><span>DUE ${fmt.inDays(d.due)}</span></p>
-          <p class="game">${esc(d.game.name)}</p>
+          <p class="game" style="color:${d.game.color}">${esc(d.game.name)}</p>
           <p class="what">${esc(d.text)}</p>`;
         const acts = node('div', 'acts');
         acts.append(
-          button('APPROVE', '', () => act(d, 'APPROVED', agency.decide)),
-          button('DEFER', 'ghost', () => act(d, 'DEFERRED A WEEK', agency.defer)),
+          button('APPROVE', '', () => act(d, 'APPROVED', studio.decide)),
+          button('DEFER', 'ghost', () => act(d, 'DEFERRED A WEEK', studio.defer)),
           button('OPEN GAME', 'ghost', () => openGame(env, d.game.id)),
         );
         card.append(acts);
-        next.innerHTML = items.length > 1 ? 'NEXT · ' + items.slice(1, 4).map((x) => `<b>${esc(x.game.name)}</b>`).join(' · ') : '';
+        next.innerHTML = items.length > 1 ? 'NEXT · ' + items.slice(1, 4).map((x) => `<b>${esc(x.game.name)}</b> ${x.kind}`).join(' · ') : '';
       }
       const soon = items.filter((x) => dayOf(x) < 4).length;
       panel.meta.textContent = soon ? `${soon} DUE THIS WEEK` : '';

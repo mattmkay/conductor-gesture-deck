@@ -1,9 +1,9 @@
 // Mock inboxes for the two review panels: creators asking to work with us, and
 // samples from the content team waiting for a yes or no. Like the rest of the
 // deck's data it is invented (every creator, channel and number here is made up;
-// any resemblance to a real person or account is a coincidence), and it has its own random stream so adding it did
-// not change any of the 100 games.
-import { agency, fmt } from './agency.js';
+// any resemblance to a real person or account is a coincidence), and it has its own random stream, apart from
+// the one behind the games' graphs.
+import { studio, fmt } from './studio.js';
 
 function mulberry32(a) {
   return () => {
@@ -15,8 +15,7 @@ function mulberry32(a) {
   };
 }
 const rnd = mulberry32(4711);
-const pre = agency.games.filter((g) => g.stage === 'beta' || g.stage === 'ready' || g.stage === 'prod');
-const game = (i) => pre[(i * 7 + 3) % pre.length];
+const game = (i) => studio.games[(i * 7 + 3) % studio.games.length];
 
 // [name, platform, followers, quality 0–100, who they are, what they ask, fee €]
 const CREATORS = [
@@ -90,7 +89,7 @@ export const inbox = {
       platforms,
       game: g,
       by: TEAM[i % TEAM.length],
-      when: new Date(agency.today.getTime() + (1 + i + Math.floor(rnd() * 2)) * 864e5),
+      when: new Date(studio.today.getTime() + (1 + i + Math.floor(rnd() * 2)) * 864e5),
       hue: Math.round(rnd() * 360),
       note: '', // your voice note, transcribed
     };

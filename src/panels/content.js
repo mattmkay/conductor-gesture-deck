@@ -1,4 +1,4 @@
-import { fmt } from '../agency.js';
+import { fmt } from '../studio.js';
 import { inbox } from '../inbox.js';
 import { makeVoice } from '../voice.js';
 import { node, button, esc } from './util.js';

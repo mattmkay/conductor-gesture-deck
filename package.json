@@ -2,7 +2,7 @@
   "name": "conductor-gesture-deck",
   "private": true,
   "version": "0.1.0",
-  "description": "A dashboard you drive with your hands: webcam hand tracking in the browser (MediaPipe), pinch, swipe and shrug gestures, on mock data for a game-publishing studio.",
+  "description": "A dashboard you drive with your hands: webcam hand tracking in the browser (MediaPipe), pinch, swipe and shrug gestures, on mock data for a small game studio.",
   "keywords": [
     "hand-tracking",
     "gesture-recognition",

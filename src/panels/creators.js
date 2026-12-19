@@ -1,4 +1,4 @@
-import { agency, fmt } from '../agency.js';
+import { studio, fmt } from '../studio.js';
 import { inbox } from '../inbox.js';
 import { ring } from '../charts.js';
 import { node, button, esc } from './util.js';
@@ -40,13 +40,13 @@ export const creators = {
       const items = inbox.requests;
       num.textContent = items.length;
       const yes = inbox.answered.filter((a) => a.verdict === 'accept').length;
-      const budget = agency.knobs.creatorBudget;
+      const budget = studio.knobs.creatorBudget;
       const over = inbox.committed > budget;
       figs.innerHTML = `
         <span><i>ACCEPTED</i><b class="ok">${yes}</b></span>
         <span><i>REJECTED</i><b>${inbox.answered.length - yes}</b></span>
         <span><i>FEES COMMITTED</i><b class="${over ? 'risk' : ''}">${fmt.money(inbox.committed)}</b></span>
-        <span><i>CREATOR BUDGET 2030</i><b>${fmt.money(budget)}</b></span>`;
+        <span><i>CREATOR BUDGET · YEAR</i><b>${fmt.money(budget)}</b></span>`;
       list.replaceChildren(
         ...items.slice(0, ROWS).map((r) => {
           const row = node('div', 'cr-row q-' + r.grade.toLowerCase());
@@ -70,6 +70,6 @@ export const creators = {
       panel.meta.textContent = items.length ? `${good} STRONG · BEST FIRST` : 'ALL ANSWERED';
     };
     inbox.on(render);
-    agency.on(render); // the budget dial lives on TARGETS 2030
+    studio.on(render); // the budget dial lives on STUDIO
   },
 };

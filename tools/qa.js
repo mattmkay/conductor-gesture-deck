@@ -42,7 +42,7 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
   const ws = c.ws;
   const P = (id) => ws.byId(id);
   const results = [];
-  const KEY = 'conductor.agency.v1';
+  const KEY = 'conductor.studio.v1';
   const savedDials = localStorage.getItem(KEY); // the dials are turned in here: put them back after
   let rig;
   let group = '';
@@ -191,11 +191,11 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
     check('did not fly off', Math.abs(p.x - (x0 - 250)) < 80, `dx ${Math.round(p.x - x0)}`);
   });
   test('full: a trembling hand still counts as in place', () => {
-    pinchAt(spot('pipeline'), { hold: 700, jitter: 22 });
-    check('full screen', fullId() === 'pipeline', fullId());
+    pinchAt(spot('production'), { hold: 700, jitter: 22 });
+    check('full screen', fullId() === 'production', fullId());
   });
   test('full: two hands on a panel is a resize, not full screen', () => {
-    const at = spot('portfolio');
+    const at = spot('games');
     const b = { x: at.x + 260, y: at.y + 40 };
     rig.go(300, () => [open(at.x, at.y), open(b.x, b.y, { flip: true })]);
     rig.go(300, () => [pin(at.x, at.y), open(b.x, b.y, { flip: true })]);
@@ -204,14 +204,14 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
     check('not full screen', fullId() === null, fullId());
   });
   test('full: quick pinch on a button presses it', () => {
-    const at = spot('portfolio', 'tap');
+    const at = spot('games', 'tap');
     let clicks = 0;
     const on = () => clicks++;
     at.el.addEventListener('click', on);
     pinchAt(at, { hold: 200 });
     at.el.removeEventListener('click', on);
     check('button pressed once', clicks === 1, clicks);
-    check('portfolio not full screen', fullId() !== 'portfolio', fullId());
+    check('games not full screen', fullId() !== 'games', fullId());
   });
   test('full: dial pinched but not turned → full screen', () => {
     const at = spot('money', 'knob');
@@ -248,9 +248,9 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
     check('still full screen', fullId() === 'wishlists', fullId());
   });
   test('full: pinch and hold the full-screen panel → back, release does nothing', () => {
-    pinchAt(spot('pipeline'));
+    pinchAt(spot('production'));
     rig.go(900, () => []);
-    const at = spot('pipeline');
+    const at = spot('production');
     rest(at, 300);
     rig.go(650, () => [pin(at.x, at.y)]);
     check('back while still holding', fullId() === null, fullId());
@@ -359,6 +359,24 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
     at.el.removeEventListener('click', on);
     check('not pressed', clicks === 0, clicks);
   });
+  test('games: a quick pinch on a card turns the whole deck to that game', () => {
+    const studio = c.studio;
+    const before = studio.selected;
+    const other = studio.games.find((g) => g.id !== before);
+    const card = [...P('games').el.querySelectorAll('.gcard')].find((el) => el.dataset.name === other.name);
+    const r = card.getBoundingClientRect();
+    pinchAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, { hold: 200 });
+    const cap = (id) => P(id).el.querySelector('.hero .cap').textContent;
+    check('the deck is on the pinched game', studio.selected === other.id, studio.selected);
+    check('wishlists follows', cap('wishlists').includes(other.name.toUpperCase()), cap('wishlists'));
+    check('money follows', cap('money').includes(other.name.toUpperCase()), cap('money'));
+    check('production follows', cap('production').includes(other.name.toUpperCase()), cap('production'));
+    check('not full screen', fullId() === null, fullId());
+    const row = [...P('wishlists').el.querySelectorAll('.meter-row')].find((el) => el.dataset.id === before);
+    const rr = row.getBoundingClientRect();
+    pinchAt({ x: rr.left + rr.width * 0.2, y: rr.top + rr.height / 2 }, { hold: 200 });
+    check('a row on wishlists switches back', studio.selected === before, studio.selected);
+  });
   test('creators: ACCEPT and REJECT answer the request under the hand', () => {
     const inbox = c.inbox;
     const p = show('creators');
@@ -433,19 +451,19 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
   test('swipe: moving left mid-screen, then lost → minimise', () => {
     sweep('wishlists', { dx: -1, speed: 1200 });
     check('minimised', P('wishlists').mini === true && !isOpen('wishlists'));
-    check('nothing else went', ['portfolio', 'money', 'decisions', 'pipeline', 'releases'].every(isOpen));
+    check('nothing else went', ['games', 'money', 'decisions', 'production', 'releases'].every(isOpen));
   });
   test('swipe: slow drift left mid-screen, then lost → nothing', () => {
     sweep('wishlists', { dx: -1, speed: 380 });
     check('still open', isOpen('wishlists'));
   });
   test('swipe: easy speed near the left edge, then lost → minimise', () => {
-    const p = P('portfolio');
+    const p = P('games');
     const r = p.el.getBoundingClientRect();
-    const at = spot('portfolio');
+    const at = spot('games');
     check('(panel is near the left edge)', r.left < innerWidth * 0.2, Math.round(r.left));
-    sweep('portfolio', { dx: -1, speed: 560, from: { x: Math.min(at.x, innerWidth * 0.2), y: at.y } });
-    check('minimised', !isOpen('portfolio'));
+    sweep('games', { dx: -1, speed: 560, from: { x: Math.min(at.x, innerWidth * 0.2), y: at.y } });
+    check('minimised', !isOpen('games'));
   });
   test('swipe: a twitch left (under 0.1 s), then lost → nothing', () => {
     sweep('wishlists', { dx: -1, speed: 1500, ms: 50 });
@@ -454,13 +472,13 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
   test('swipe: lost while still → nothing', () => {
     rest(spot('wishlists'), 800);
     rig.go(700);
-    check('all open', ['portfolio', 'wishlists', 'money', 'decisions', 'pipeline', 'releases'].every(isOpen));
+    check('all open', ['games', 'wishlists', 'money', 'decisions', 'production', 'releases'].every(isOpen));
   });
   test('swipe: moving left, then stops in view → nothing', () => {
     sweep('wishlists', { dx: -1, speed: 1200, then: 'stop' });
     check('still open', isOpen('wishlists'));
   });
-  const SIX = ['portfolio', 'wishlists', 'money', 'decisions', 'pipeline', 'releases'];
+  const SIX = ['games', 'wishlists', 'money', 'decisions', 'production', 'releases'];
   // leave one panel on the screen
   const alone = (id) => {
     for (const q of SIX) if (q !== id) ws.minimise(P(q), 'qa');
@@ -545,7 +563,7 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
     rig.go(2500, () => [open(700, y)]);
     rig.go(400, (k) => [open(700, y + 260 * k)]);
     rig.go(700);
-    check('all open', ['portfolio', 'wishlists', 'money', 'decisions', 'pipeline', 'releases'].every(isOpen));
+    check('all open', ['games', 'wishlists', 'money', 'decisions', 'production', 'releases'].every(isOpen));
     check('not full screen', fullId() === null, fullId());
   });
   test('swipe: a hand lying low slips off the bottom with one panel on the screen → nothing', () => {
@@ -561,19 +579,19 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
     check('split view with wishlists', !!ws.split && (ws.split.right.includes(P('wishlists')) || ws.split.left === P('wishlists')), `split ${!!ws.split}`);
   });
   test('swipe: off the left edge while tracked → minimise', () => {
-    const at = spot('portfolio');
+    const at = spot('games');
     rest(at, 450);
     rig.go(350, (k) => [open(lerp(at.x, -80, k), at.y)]);
     rig.go(500);
-    check('minimised', !isOpen('portfolio'));
+    check('minimised', !isOpen('games'));
   });
   test('swipe: holding a panel and swiping left, lost on the way → minimise it', () => {
-    const at = spot('pipeline');
+    const at = spot('production');
     rest(at, 300);
     rig.go(300, () => [pin(at.x, at.y)]);
     rig.go(240, (k) => [pin(at.x - 330 * k, at.y)]);
     rig.go(700);
-    check('minimised', !isOpen('pipeline'));
+    check('minimised', !isOpen('production'));
     check('not full screen', fullId() === null, fullId());
   });
   test('swipe: holding a dial and swiping left → dial goes back, panel minimised', () => {
@@ -618,7 +636,7 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
   test('swipe: a hand flying past (never resting) and lost → nothing', () => {
     rig.go(500, (k) => [open(lerp(1500, 500, k), 450)]);
     rig.go(700);
-    check('all open, no split', !ws.split && ['portfolio', 'wishlists', 'money', 'decisions', 'pipeline', 'releases'].every(isOpen));
+    check('all open, no split', !ws.split && ['games', 'wishlists', 'money', 'decisions', 'production', 'releases'].every(isOpen));
     rig.go(500, (k) => [open(lerp(300, 1250, k), 450)]);
     rig.go(700);
     check('fast pass right: no split', !ws.split, '');
@@ -631,12 +649,12 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
     check('still open', isOpen('wishlists'));
   });
   test('swipe: both hands going apart (a shrug starting) → nothing', () => {
-    const a = spot('portfolio');
+    const a = spot('games');
     const b = spot('money');
     rig.go(450, () => [open(a.x, a.y), open(b.x, b.y, { flip: true })]);
     rig.go(220, (k) => [open(a.x - 260 * k, a.y), open(b.x + 260 * k, b.y, { flip: true })]);
     rig.go(700);
-    check('all open, no split', !ws.split && ['portfolio', 'wishlists', 'money', 'decisions', 'pipeline', 'releases'].every(isOpen));
+    check('all open, no split', !ws.split && ['games', 'wishlists', 'money', 'decisions', 'production', 'releases'].every(isOpen));
   });
   test('swipe: jittery still hand lost → nothing (20 tries)', () => {
     let bad = 0;
@@ -644,7 +662,7 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
       const at = spot('wishlists');
       rig.go(500, () => [open(at.x + (Math.random() - 0.5) * 36, at.y + (Math.random() - 0.5) * 36)]);
       rig.go(600);
-      if (!['portfolio', 'wishlists', 'money', 'decisions', 'pipeline', 'releases'].every(isOpen) || ws.split || fullId()) bad++;
+      if (!['games', 'wishlists', 'money', 'decisions', 'production', 'releases'].every(isOpen) || ws.split || fullId()) bad++;
     }
     check('nothing fired', bad === 0, bad);
   });
@@ -697,19 +715,19 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
 
   // ── D. the rest of the deck still works ──────────────────────────────────
   test('deck: closing the hand minimises the panel', () => {
-    const at = spot('pipeline');
+    const at = spot('production');
     rest(at, 500);
     rig.go(500, () => [open(at.x, at.y, { pose: 'fist' })]);
     rig.go(500);
-    check('minimised', !isOpen('pipeline'));
+    check('minimised', !isOpen('production'));
   });
   test('deck: a closing hand that reads as a pinch first still minimises', () => {
-    const at = spot('pipeline');
+    const at = spot('production');
     rest(at, 500);
     rig.go(330, () => [pin(at.x, at.y)]);
     rig.go(500, () => [open(at.x, at.y, { pose: 'fist' })]);
     rig.go(500);
-    check('minimised', !isOpen('pipeline'));
+    check('minimised', !isOpen('production'));
     check('not full screen', fullId() === null, fullId());
   });
   test('deck: two fingers held opens the menu, pinch on an item opens that panel', () => {
@@ -733,7 +751,7 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
     check('off after 500 ms', ws.overviewOn === false);
     rig.go(300, (k) => [open(l.x, 500 + 500 * k), open(r.x, 500 + 500 * k, { flip: true })]);
     rig.go(700);
-    check('hands dropping afterwards close nothing', ['portfolio', 'wishlists', 'money', 'decisions', 'pipeline', 'releases'].every(isOpen));
+    check('hands dropping afterwards close nothing', ['games', 'wishlists', 'money', 'decisions', 'production', 'releases'].every(isOpen));
     check('…and nothing goes full screen', fullId() === null, fullId());
   });
   test('deck: two hands stretch a panel', () => {
@@ -782,11 +800,11 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
     rig.go(300, (k) => [open(at.x, lerp(at.y, -90, k))]);
     rig.go(500);
     check('top: decisions closed', !isOpen('decisions') && P('decisions').closed === true);
-    at = spot('portfolio');
+    at = spot('games');
     rest(at, 450);
     rig.go(300, (k) => [open(lerp(at.x, -90, k), at.y)]);
     rig.go(500);
-    check('portfolio minimised', !isOpen('portfolio') && P('portfolio').mini);
+    check('games minimised', !isOpen('games') && P('games').mini);
   });
 
   for (const cam of cams) {

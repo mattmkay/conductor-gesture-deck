@@ -3,6 +3,22 @@
 Notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The deck is now about one small studio running four games, and every part of managing them, instead of
+  a publisher with 100. The deck is always on one game; pinching a game's card, row or tab turns every
+  per-game panel to it.
+- PORTFOLIO became GAMES (a card per game), PIPELINE became PRODUCTION (milestones, tasks, bugs, build),
+  TARGETS 2030 became STUDIO (dials that add up to a runway). WISHLISTS and MONEY now show one game.
+- The saved-dials key is `conductor.studio.v1`; values saved under the old key are not carried over.
+
+### Added
+
+- MARKETING, COMMUNITY and TEAM panels.
+- Game tabs on per-game panels when they are large enough to hit (full screen, tall split slots).
+
 ## [0.1.0] - 2026-12-19
 
 First version.
