@@ -181,6 +181,13 @@ the console:
 (await import('/tools/qa.js')).fuzz({ minutes: 3 })  // { problems: [] }
 ```
 
+`tools/clip.js` looks for text a panel cuts off: it puts every panel full screen, on the desk and in
+both split-view slots, for each game in turn, and lists anything that does not fit. Run it the same way:
+
+```js
+(await import('/tools/clip.js')).run({ eachGame: true })  // [] when nothing is cut off
+```
+
 Simulated hands cannot tell you how a real camera behaves. After a real session, read the log.
 
 URL flags: `?auto` skips the ENGAGE click, `?fakecam` uses a synthetic camera. In the console,

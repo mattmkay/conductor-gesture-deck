@@ -22,7 +22,7 @@ export const money = {
       `<div class="hero"></div>
       <div class="viz"><div class="plot"></div><div class="axis"><span>${fmt.month(studio.months[0].date)}</span><span>${fmt.month(studio.months[11].date)}</span></div></div>
       <div class="more spend">
-        <p class="viz-cap">SPENT EACH MONTH · AGAINST THE MONTHLY BUDGET</p>
+        <p class="viz-cap">MONTHLY SPEND VS BUDGET</p>
         <div class="plot"><div class="cols thin">${studio.months.map((m, i) => `<div class="col"><div class="rise"><i></i></div><span>${label(i)}</span></div>`).join('')}</div><div class="budget-line"></div></div>
       </div>`,
     );

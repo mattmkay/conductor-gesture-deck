@@ -46,7 +46,7 @@ export const creators = {
         <span><i>ACCEPTED</i><b class="ok">${yes}</b></span>
         <span><i>REJECTED</i><b>${inbox.answered.length - yes}</b></span>
         <span><i>FEES COMMITTED</i><b class="${over ? 'risk' : ''}">${fmt.money(inbox.committed)}</b></span>
-        <span><i>CREATOR BUDGET · YEAR</i><b>${fmt.money(budget)}</b></span>`;
+        <span><i>BUDGET · YEAR</i><b>${fmt.money(budget)}</b></span>`;
       list.replaceChildren(
         ...items.slice(0, ROWS).map((r) => {
           const row = node('div', 'cr-row q-' + r.grade.toLowerCase());

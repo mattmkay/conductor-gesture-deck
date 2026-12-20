@@ -55,7 +55,7 @@ export const decisions = {
           button('OPEN GAME', 'ghost', () => openGame(env, d.game.id)),
         );
         card.append(acts);
-        next.innerHTML = items.length > 1 ? 'NEXT · ' + items.slice(1, 4).map((x) => `<b>${esc(x.game.name)}</b> ${x.kind}`).join(' · ') : '';
+        next.innerHTML = items.length > 1 ? '<span>NEXT</span>' + items.slice(1, 4).map((x) => `<span><b>${esc(x.game.name)}</b> ${x.kind}</span>`).join('') : '';
       }
       const soon = items.filter((x) => dayOf(x) < 4).length;
       panel.meta.textContent = soon ? `${soon} DUE THIS WEEK` : '';

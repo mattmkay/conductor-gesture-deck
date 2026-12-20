@@ -21,7 +21,7 @@ export const marketing = {
       env,
       'd-mkt',
       `<div class="hero"></div>
-      <div class="viz"><p class="viz-cap">STORE PAGE VISITS · 30 DAYS</p><div class="plot"></div></div>
+      <div class="viz"><p class="viz-cap">STORE VISITS · 30 DAYS</p><div class="plot"></div></div>
       <div class="rows"></div>
       <div class="figs"></div>`,
     );
@@ -41,7 +41,7 @@ export const marketing = {
       plot.innerHTML = area(g.visits, { min: 0 });
       const top = Math.max(...m.channels.map((c) => c.gained), 1);
       rows.innerHTML =
-        `<p class="viz-cap">WHERE THE ${m.what}S CAME FROM · AND WHAT EACH ONE COST</p>` +
+        `<p class="viz-cap">WHERE ${m.what}S CAME FROM · COST EACH</p>` +
         m.channels
           .map((c) => {
             const per = c.gained ? c.spend / c.gained : 0;

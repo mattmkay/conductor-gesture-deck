@@ -14,6 +14,16 @@ and versions follow [Semantic Versioning](https://semver.org/).
   TARGETS 2030 became STUDIO (dials that add up to a runway). WISHLISTS and MONEY now show one game.
 - The saved-dials key is `conductor.studio.v1`; values saved under the old key are not carried over.
 
+### Fixed
+
+- Text no longer gets cut off when a panel is full screen, in a split-view slot or at its desk size:
+  game cards re-stack when they are tall, long names and labels wrap, and narrow panels drop what does
+  not fit instead of clipping it.
+
+### Added
+
+- `tools/clip.js`: finds text a panel cuts off, at every size a panel can take and for every game.
+
 ### Added
 
 - MARKETING, COMMUNITY and TEAM panels.

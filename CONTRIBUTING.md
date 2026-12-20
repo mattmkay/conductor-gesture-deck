@@ -25,6 +25,10 @@ synthetic camera.
        (await import('/tools/qa.js')).run()                 // expect failed: 0
        (await import('/tools/qa.js')).fuzz({ minutes: 3 })  // expect problems: []
 
+   If you changed a panel's layout or its text, also run the cut-off text check there:
+
+       (await import('/tools/clip.js')).run({ eachGame: true })  // expect []
+
 3. If you changed how a gesture behaves, add or update a scenario in `tools/qa.js`, and say in the pull
    request whether you tried it on a real camera. Simulated hands cannot tell you how a camera behaves.
 4. If you changed a threshold in `src/config.js`, say what you saw that made you change it. A line or
