@@ -19,13 +19,19 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Text no longer gets cut off when a panel is full screen, in a split-view slot or at its desk size:
   game cards re-stack when they are tall, long names and labels wrap, and narrow panels drop what does
   not fit instead of clipping it.
+- Buttons can be pressed by a hand that rests half closed. A press used to need the fingers to spread
+  wide before it counted as let go; a small squeeze that relaxes again never did, so the deck saw one
+  endless pinch and ignored every press inside it. A pinch is now judged against where the fingers were
+  resting just before, and a press ends when they reopen a little. A hand carrying a panel or turning a
+  dial still has to open properly to let go.
+- A hand that comes into view half closed no longer grabs the panel under it.
+- A quick squeeze seen in only two frames of a slow (15 fps) camera now counts as a press.
 
 ### Added
 
 - `tools/clip.js`: finds text a panel cuts off, at every size a panel can take and for every game.
-
-### Added
-
+- A button flashes when a press lands on it, and stays lit while a pinch is on it.
+- The session log records presses that did not land (`tap.miss`) and why.
 - MARKETING, COMMUNITY and TEAM panels.
 - Game tabs on per-game panels when they are large enough to hit (full screen, tall split slots).
 

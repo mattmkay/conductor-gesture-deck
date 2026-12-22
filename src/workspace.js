@@ -935,7 +935,7 @@ export class Workspace {
     const lost = cam && now - hand.lastSeen > 200;
     const seen = cam ? Math.max(0, (hand.pinchSeen || press.t) - press.t) : now - press.t;
     const held = lost ? seen : now - press.t;
-    const real = !cam || seen >= CONFIG.placeSeenMs; // (one garbled camera frame is not a pinch)
+    const real = !cam || seen >= CONFIG.placeSeenMs || (hand.pinchFrames >= 2 && seen >= CONFIG.placeSeenSlow); // (one garbled camera frame is not a pinch)
     // (measured at the palm: the fingertips move when they open, the palm doesn't)
     const drift = Math.hypot(hand.px - press.px, hand.py - press.py);
     const quick = (real || !lost) && held < CONFIG.tapMs && drift < CONFIG.tapSlop * g;
@@ -980,10 +980,20 @@ export class Workspace {
       this.enterFull(grab.panel, 'pinch-dial');
     }
 
+    const button = press.el?.closest?.('[data-tap]');
     if (tapped) {
       if (hand.source !== 'mouse') target.click(); // the mouse already clicks natively
       sfx.tap();
-      log('tap', { hand: hand.id, src: hand.source, on: (target.dataset.name || target.textContent || '').trim().slice(0, 40), panel: target.closest('.panel')?.dataset.panel });
+      // show the press landed, even when it changes nothing (the game that is already picked)
+      target.classList.remove('tapped');
+      void target.offsetWidth;
+      target.classList.add('tapped');
+      setTimeout(() => target.classList.remove('tapped'), 450);
+      log('tap', { hand: hand.id, src: hand.source, on: (target.dataset.name || target.textContent || '').trim().slice(0, 40), panel: target.closest('.panel')?.dataset.panel, ms: Math.round(held) });
+    } else if (cam && button) {
+      // a pinch that began on a button and did not press it: say why, for the session log
+      const why = !real ? 'glimpse' : grab?.moved ? 'dragged' : held >= CONFIG.tapMaxMs ? 'long' : drift >= CONFIG.tapSlopCam * g ? 'drift' : 'gone';
+      log('tap.miss', { hand: hand.id, on: (button.dataset.name || button.textContent || '').trim().slice(0, 40), panel: button.closest('.panel')?.dataset.panel, why, ms: Math.round(held), drift: Math.round(drift), lost });
     }
   }
 
@@ -1118,6 +1128,9 @@ export class Workspace {
         }
       }
       if (grab) {
+        // the button under a pinch stays lit for as long as letting go would press it
+        const btn = h.press?.el?.closest?.('[data-tap]');
+        if (btn && !grab.moved && (h.source !== 'cam' || now - h.press.t < CONFIG.tapMaxMs)) hot.add(btn);
         if (grab.panel) hovered.add(grab.panel.el);
         if (grab.type === 'hold') on = grab.panel;
         if (grab.type === 'move') {

@@ -23,10 +23,28 @@ export const CONFIG = {
   reach: 1.16,
 
   // Pinch = thumb tip to index tip distance, as a fraction of hand size.
-  // Closes below pinchOn; opens only after staying above pinchOff for releaseMs
+  // Closes below pinchOn; opens after staying above pinchOff for releaseMs
   // (longer while the hand is moving fast, when the picture blurs).
   pinchOn: 0.3,
   pinchOff: 0.56,
+  // A relaxed hand often rests with thumb and finger nearly touching (0.2–0.45), and
+  // a press is then a small squeeze: down to ~0.1 and back to rest, never wide open.
+  // So a pinch is judged against what the hand was doing just before, not only
+  // against fixed numbers (measured in the 22 Dec session logs: 14 presses in a row
+  // were lost inside one 15-second "pinch" that never saw the fingers open).
+  pinchSure: 0.15, // below this the fingers are together, whatever came before
+  pinchDrop: 0.1, // …otherwise the gap must have closed by this much from where it rested
+  pinchBornMs: 450, // a hand that has only just appeared has no "before"…
+  pinchYoung: 0.24, // …so it is pinching if it arrives with the gap under this (arriving half closed, 0.25–0.45, is a resting hand)
+  // Letting go of a button (or of nothing), with the hand more or less still: the gap
+  // reopening to 1.7× its tightest (and by at least pinchRise, to at least pinchOffMin)
+  // is the release. A hand that is moving, carrying a panel or turning a dial keeps
+  // the stricter pinchOff: it relaxes to the same shape while it pauses.
+  pinchRiseX: 1.7,
+  pinchRise: 0.08,
+  pinchOffMin: 0.2,
+  pinchSoftSpeed: 300, // px/s: slower than this counts as still
+  resqueezeMs: 600, // a pinch held still this long without moving anything can be pressed again by squeezing
   releaseMs: 90,
   releaseMsFast: 170,
   fastSpeed: 800, // px/s
@@ -88,6 +106,7 @@ export const CONFIG = {
   // fills the screen. Pinch the full-screen panel the same way: back to the dashboard.
   placeSlop: 100, // px the palm may drift between pinching and letting go and still be "in place" (1600×900 reference; about 3 cm of hand)
   placeSeenMs: 100, // the pinch must have been watched this long: one garbled camera frame is not a pinch
+  placeSeenSlow: 60, // …or this long over at least two camera frames (a quick squeeze on a 15 fps camera is two frames)
   placeCueMs: 160, // after this long in place the panel says what letting go will do
   fullHold: 450, // holding a pinch this long on the full-screen panel sends it back without waiting for the release
   fullQuiet: 700, // after going full screen or back, another pinch can't flip it again for this long

@@ -112,6 +112,9 @@ class Hand {
     this.farDown = 0; // when it was last well above the bottom edge
     this.farUp = 0; // …and well below the top edge
     this.pinchSeen = 0; // when it was last seen with the fingers closed in a pinch
+    this.pinchMin = 1; // the tightest the fingers got during this pinch
+    this.pinchFrames = 0;
+    this.gaps = []; // the last second of the pinch measure, to know where the hand was resting
     this.fx = new OneEuro();
     this.fy = new OneEuro();
     this.grab = null; // set by the workspace
@@ -247,22 +250,52 @@ export class Gestures {
     h.side = o.det.label === 'Left' ? 'L' : o.det.label === 'Right' ? 'R' : '?';
 
     // ── pinch: quick to close, slow to let go ─────────────────────────
+    // Where the gap between thumb and finger was resting a moment ago (the median
+    // of the last 0.6 s, leaving out the newest frames, which may be the squeeze itself).
+    const before = h.gaps.filter((q) => now - q.t >= 80 && now - q.t <= 600).map((q) => q.r).sort((a, b) => a - b);
+    const rest = before.length >= 3 ? before[before.length >> 1] : before.length ? before[before.length - 1] : null;
+    h.gaps.push({ t: now, r: pose.ratio });
+    while (h.gaps.length && now - h.gaps[0].t > 1000) h.gaps.shift();
+    const squeezed = pose.ratio < CONFIG.pinchSure || (rest !== null && rest - pose.ratio >= CONFIG.pinchDrop);
+    const still = h.speed < CONFIG.pinchSoftSpeed;
     if (!h.pinch) {
-      if (pose.ratio < CONFIG.pinchOn && !pose.fist && !h.fist && now - h.born > 120) {
+      const young = now - h.born < CONFIG.pinchBornMs && pose.ratio < CONFIG.pinchYoung;
+      if (pose.ratio < CONFIG.pinchOn && (young || squeezed) && !pose.fist && !h.fist && now - h.born > 120) {
         h.pinch = true;
         h.pinchT = now;
+        h.pinchMin = pose.ratio;
+        h.pinchFrames = 0;
         h.offSince = 0;
         this.events.push({ type: 'pinchstart', hand: h });
       }
-    } else if (pose.ratio > CONFIG.pinchOff) {
-      if (!h.offSince) h.offSince = now;
-      const need = h.speed > CONFIG.fastSpeed ? CONFIG.releaseMsFast : CONFIG.releaseMs;
-      if (now - h.offSince >= need) {
-        h.pinch = false;
-        this.events.push({ type: 'pinchend', hand: h });
-      }
     } else {
-      h.offSince = 0;
+      // A hand resting in a pinch-like shape can sit "pinched" for seconds. Squeezing
+      // again from there is a new press, as long as it is not carrying or turning anything.
+      const idle = !h.grab || (h.grab.type !== 'zone' && !h.grab.moved);
+      if (idle && still && !h.offSince && now - h.pinchT > CONFIG.resqueezeMs && pose.ratio < CONFIG.pinchOn && rest !== null && rest - pose.ratio >= CONFIG.pinchDrop && !pose.fist) {
+        this.events.push({ type: 'pinchcancel', hand: h, again: true });
+        h.pinchT = now;
+        h.pinchMin = pose.ratio;
+        h.pinchFrames = 0;
+        this.events.push({ type: 'pinchstart', hand: h });
+      }
+      h.pinchMin = Math.min(h.pinchMin, pose.ratio);
+      // The small release only ends a pinch that is pressing something, or holding
+      // nothing. A hand carrying a panel or turning a dial also relaxes to that
+      // shape while it pauses (seen in the 19 Dec logs), and must not drop it.
+      const g = h.grab;
+      const light = !g || g.type === 'tap' || g.type === 'hold' || (g.type === 'move' && !g.moved && !!h.press?.el?.closest?.('[data-tap]'));
+      const soft = Math.min(CONFIG.pinchOff, Math.max(h.pinchMin * CONFIG.pinchRiseX, h.pinchMin + CONFIG.pinchRise, CONFIG.pinchOffMin));
+      if (pose.ratio > (still && light ? soft : CONFIG.pinchOff)) {
+        if (!h.offSince) h.offSince = now;
+        const need = h.speed > CONFIG.fastSpeed ? CONFIG.releaseMsFast : CONFIG.releaseMs;
+        if (now - h.offSince >= need) {
+          h.pinch = false;
+          this.events.push({ type: 'pinchend', hand: h });
+        }
+      } else {
+        h.offSince = 0;
+      }
     }
 
     // ── closing the hand: open → fist ─────────────────────────────────
@@ -287,7 +320,10 @@ export class Gestures {
       }
     }
     h.open = !h.pinch && !h.fist && pose.open;
-    if (h.pinch && !h.offSince) h.pinchSeen = now; // seen with the fingers actually closed
+    if (h.pinch && !h.offSince) {
+      h.pinchSeen = now; // seen with the fingers actually closed
+      h.pinchFrames++; // …in this many camera frames
+    }
 
     // ── two fingers up, held: the panel menu ──────────────────────────
     if (pose.victory && !h.pinch && !h.grab) {

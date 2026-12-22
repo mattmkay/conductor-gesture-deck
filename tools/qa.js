@@ -359,6 +359,73 @@ export async function run({ only = '', cams = [66, 33], verbose = false } = {}) 
     at.el.removeEventListener('click', on);
     check('not pressed', clicks === 0, clicks);
   });
+  // A relaxed hand rests with thumb and finger nearly touching, and presses with a
+  // small squeeze that never opens wide (the 22 Dec session logs). fakeHand pinch
+  // 0.72 ≈ a gap of 0.34 (resting), 0.8 ≈ 0.25, 0.93 ≈ 0.12 (squeezed).
+  const half = (at, amt = 0.72, o = {}) => ({ x: at.x, y: at.y, pinch: amt, ...o });
+  const taps = () => events.filter((e) => e.startsWith('tap(')).length;
+  const pinches = () => events.filter((e) => e.startsWith('pinch(')).length;
+  test('press: a small squeeze from a half-closed hand, then relaxed again, presses the button', () => {
+    const at = spot('games', 'tap'); // (a game card: pressing it uses nothing up)
+    let clicks = 0;
+    const on = () => clicks++;
+    at.el.addEventListener('click', on);
+    rig.go(600, () => [half(at)]);
+    check('(resting half closed is not a pinch)', pinches() === 0 && !camHands()[0]?.pinch, `${pinches()} pinches`);
+    rig.go(180, () => [half(at, 0.93)]);
+    rig.go(500, () => [half(at)]);
+    at.el.removeEventListener('click', on);
+    check('pressed once', clicks === 1, clicks);
+    check('the hand is not left pinching', camHands()[0]?.pinch === false, camHands()[0]?.pinch);
+    check('not full screen', fullId() === null, fullId());
+  });
+  test('press: three squeezes in a row on a game card are three presses', () => {
+    const card = P('games').el.querySelector('.gcard');
+    const at = centre(card);
+    rig.go(500, () => [half(at)]);
+    for (let i = 0; i < 3; i++) {
+      rig.go(170, () => [half(at, 0.93)]);
+      rig.go(330, () => [half(at, 0.76)]);
+    }
+    check('three presses', taps() === 3, `${taps()} taps`);
+    check('games not full screen', fullId() === null, fullId());
+  });
+  test('press: a half-closed hand drifting across the pinch line grabs nothing', () => {
+    const at = spot('money');
+    rig.go(2400, (k, ms) => [half(at, 0.765 + 0.03 * Math.sin(ms / 260))]); // the gap wanders 0.27–0.33
+    check('no pinch', pinches() === 0, `${pinches()} pinches`);
+    rig.go(500, () => [open(at.x, at.y)]);
+    check('not full screen', fullId() === null, fullId());
+  });
+  test('press: a hand that arrived half closed can still press by squeezing', () => {
+    const at = spot('games', 'tap');
+    let clicks = 0;
+    const on = () => clicks++;
+    at.el.addEventListener('click', on);
+    rig.go(1700, () => [half(at, 0.85)]); // a gap of 0.2: it reads as a pinch from the start, and outlasts a press
+    check('(it began as a pinch)', pinches() >= 1, `${pinches()} pinches`);
+    rig.go(180, () => [half(at, 0.97)]);
+    rig.go(500, () => [half(at, 0.81)]);
+    at.el.removeEventListener('click', on);
+    check('pressed once', clicks === 1, clicks);
+    check('not full screen', fullId() === null, fullId());
+  });
+  test('press: a carried panel is not dropped when the hand relaxes on the way', () => {
+    const p = P('wishlists');
+    const at = spot('wishlists');
+    const x0 = p.x;
+    rest(at, 300);
+    rig.go(300, () => [pin(at.x, at.y)]);
+    rig.go(400, (k) => [pin(at.x + 180 * k, at.y)]);
+    rig.go(900, () => [half({ x: at.x + 180, y: at.y }, 0.76)]); // pausing, fingers relaxed to a gap of 0.29
+    check('still in the hand', p.holders.length === 1, p.holders.length);
+    rig.go(400, (k) => [half({ x: at.x + 180 + 180 * k, y: at.y }, 0.8)]);
+    rig.go(200, () => [half({ x: at.x + 360, y: at.y }, 0.8)]);
+    check('it came all the way', Math.abs(p.x - x0 - 360) < 40, Math.round(p.x - x0));
+    rig.go(500, () => [open(at.x + 360, at.y)]);
+    check('let go once the hand opens', p.holders.length === 0, p.holders.length);
+    check('not full screen', fullId() === null, fullId());
+  });
   test('games: a quick pinch on a card turns the whole deck to that game', () => {
     const studio = c.studio;
     const before = studio.selected;

@@ -51,7 +51,7 @@ it against a known checksum. Then open http://localhost:5183, press **ENGAGE** a
 | Pinch a panel and **let go** without dragging (also on a dial you do not turn, or a tab in the stack held for a moment) | that panel becomes the main one: it fills the screen, the others wait, hidden |
 | Pinch the full-screen panel and let go (not on a dial or button), or hold the pinch for half a second | it shrinks back to where it was and the dashboard returns |
 | Pinch the same panel with both hands | resize it (and rotate, past a small dead zone) |
-| Pinch a button, a row or a tile and let go | press it. It does not have to be quick: anything under 1.3 s that is not dragged away counts |
+| Pinch a button, a row or a tile and let go | press it. It does not have to be quick: anything under 1.3 s that is not dragged away counts. A small squeeze is enough: the fingers only have to reopen a little, not spread wide. The button flashes when the press lands |
 | Rest a hand on a panel, then swipe it off the **left** edge of the screen (or just towards it, fast) | minimise that panel into a tab in the stack, top left |
 | ...off the **top** edge | close that panel (no tab; reopen it from the panel menu) |
 | ...off the **right** edge | split view: that panel takes the right half, the left half lists panels to put beside it |
